@@ -1,4 +1,4 @@
--- i. Create Review
+-- Create Review
 CREATE OR REPLACE PROCEDURE public.create_review(
     p_member_id INTEGER,
     p_product_id INTEGER,
@@ -24,7 +24,7 @@ BEGIN
         RAISE EXCEPTION 'Product ID % does not exist.', p_product_id;
     END IF;
 
-    -- Check if member has a COMPLETED order containing this product
+    -- Check if member has a completed order containing this product
     SELECT EXISTS (
         SELECT 1
         FROM public.sale_order so
@@ -48,7 +48,7 @@ BEGIN
 END;
 $$;
 
--- ii. Update Review
+-- Update Review
 CREATE OR REPLACE PROCEDURE public.update_review(
     p_review_id INTEGER,
     p_member_id INTEGER,
@@ -86,7 +86,7 @@ BEGIN
 END;
 $$;
 
--- iii. Delete Review (Cascades to delete all related comments)
+--Delete Review (Cascades to delete all related comments)
 CREATE OR REPLACE PROCEDURE public.delete_review(
     p_review_id INTEGER,
     p_member_id INTEGER
@@ -110,7 +110,7 @@ BEGIN
 END;
 $$;
 
--- iv. Retrieve All Reviews of a Member
+-- Retrieve All Reviews of a Member
 CREATE OR REPLACE FUNCTION public.get_reviews(
     p_member_id INTEGER
 )

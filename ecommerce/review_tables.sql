@@ -1,5 +1,5 @@
 -- ============================================================
--- Adds the Review and Comment entities. Does NOT touch the 5 existing tables.
+-- Adds the Review and Comment entities. Does NOT touch other tables.
 -- Safe to re-run: drops only the two new tables.
 -- ============================================================
 
@@ -9,11 +9,11 @@ DROP TABLE IF EXISTS public.review CASCADE;
 
 -- ------------------------------------------------------------
 -- REVIEW
--- One review per member per product (assumption A1).
+-- One review per member per product.
 -- Column names match what the starter productModel.js already selects:
 --   id, rating, review_text, updated_at, member_id, product_id
 -- ----------------------------------------------------------
--- 1. Review Table
+-- Review Table
 CREATE TABLE public.review (
     id SERIAL PRIMARY KEY,
     member_id INTEGER NOT NULL REFERENCES public.member(id) ON DELETE CASCADE,
@@ -24,7 +24,7 @@ CREATE TABLE public.review (
     CONSTRAINT uq_member_product_review UNIQUE (member_id, product_id)
 );
 
--- 2. Comment Table (Supports nested replies via self-referencing FK)
+-- Comment Table (Supports nested replies via self-referencing FK)
 CREATE TABLE public.comment (
     id SERIAL PRIMARY KEY,
     review_id INTEGER NOT NULL REFERENCES public.review(id) ON DELETE CASCADE,
