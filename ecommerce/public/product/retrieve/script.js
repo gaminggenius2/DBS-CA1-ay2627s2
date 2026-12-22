@@ -11,27 +11,42 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   loadProducts();
 });
-
 // =============================================================
 // TODO: Implement this function to create a comment
 // This function should:
 // 1. Read the review ID and comment text from the form
 // 2. Send a POST request to /api/comment/create
 // 3. Display a success or error message
-// =============================================================
-function createComment(reviewId) {
-  // TODO: Students to implement this function
+async function createComment(reviewId, parentCommentId = null, text = null, productId = null) {
+  const commentText = text ?? window.prompt(parentCommentId ? "Reply to this comment:" : "Add a comment:");
+  if (!commentText || !commentText.trim()) return;
+  try {
+    const response = await fetch("/api/comment/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
+      body: JSON.stringify({ reviewId, commentText: commentText.trim(), parentCommentId }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || "Unable to create comment.");
+    if (productId) await loadReviewsForProduct(productId, true);
+  } catch (error) {
+    showError(error.message);
+  }
 }
 
-// =============================================================
-// TODO: Implement this function to delete a comment
-// This function should:
-// 1. Read the comment ID from the form
-// 2. Send a DELETE request to /api/comment/delete
-// 3. Display a success or error message
-// =============================================================
-function deleteComment(commentId) {
-  // TODO: Students to implement this function
+async function deleteComment(commentId, productId) {
+  if (!window.confirm("Delete this comment?")) return;
+  try {
+    const response = await fetch(`/api/comment/${commentId}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || "Unable to delete comment.");
+    await loadReviewsForProduct(productId);
+  } catch (error) {
+    showError(error.message);
+  }
 }
 
 async function loadProducts() {
@@ -85,12 +100,55 @@ function renderProducts(products) {
             <span class="product-price">S$${parseFloat(p.unitPrice).toFixed(2)}</span>
             <span class="product-stock ${stockClass}">${stockLabel}</span>
           </div>
-          <button class="btn-review" onclick="goToReview(${p.id}, '${encodeURIComponent(p.name)}')">
+          <div class="review-actions">
+          <button class="btn-review" onclick="goToReview(${p.id}, '${encodeURIComponent(p.name)}', 'create')">
             ✍️ Write a Review
           </button>
+          <button class="btn-view-review" onclick="goToReview(${p.id}, '${encodeURIComponent(p.name)}', 'mine')">View My Review</button>
+          </div>
+          <div class="product-reviews" id="reviews-${p.id}"><p>Loading reviews...</p></div>
         </div>
       </div>`;
   }).join("");
+  products.forEach((product) => loadReviewsForProduct(product.id));
+}
+
+async function loadReviewsForProduct(productId, refresh = false) {
+  const target = document.getElementById(`reviews-${productId}`);
+  if (!target) return;
+  try {
+    const response = await fetch(`/api/product/retrieve/${productId}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || "Unable to load reviews.");
+    target.innerHTML = renderReviews(data.reviews || [], productId);
+  } catch (error) {
+    target.innerHTML = `<p class="review-error">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+function renderReviews(reviews, productId) {
+  if (!reviews.length) return "<p class=\"no-reviews\">No reviews yet.</p>";
+  return `<h4>Reviews and comments</h4>${reviews.map((review) => {
+    const comments = (review.comments || []).map((comment) => {
+      const ownComment = Number(comment.memberId) === Number(localStorage.getItem("memberId"));
+      return `<div class="review-comment" style="margin-left:${Math.min(Number(comment.depth || 0), 4) * 16}px">
+        <strong>${escapeHtml(comment.username || "Member")}</strong>: ${escapeHtml(comment.commentText)}
+        <button type="button" onclick="createComment(${review.id}, ${comment.commentId}, null, ${productId})">Reply</button>
+        ${ownComment ? `<button type="button" onclick="deleteComment(${comment.commentId}, ${productId})">Delete</button>` : ""}
+      </div>`;
+    }).join("");
+    return `<article class="product-review"><strong>${escapeHtml(review.memberUsername || "Member")}</strong> - ${review.rating}/5
+      <p>${escapeHtml(review.reviewText)}</p>
+      <div class="review-comments">${comments || "<em>No comments yet.</em>"}</div>
+      <button type="button" onclick="createComment(${review.id}, null, null, ${productId})">Add comment</button>
+    </article>`;
+  }).join("")}`;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 }
 
 function filterProducts() {
@@ -113,10 +171,10 @@ function filterProducts() {
   renderProducts(filtered);
 }
 
-function goToReview(productId, productName) {
+function goToReview(productId, productName, mode = "create") {
   localStorage.setItem("selectedProductId", productId);
   localStorage.setItem("selectedProductName", decodeURIComponent(productName));
-  window.location.href = "/review/create";
+  window.location.href = `/review?mode=${mode}`;
 }
 
 function logout() {
