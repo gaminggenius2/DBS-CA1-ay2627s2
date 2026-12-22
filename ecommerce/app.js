@@ -4,6 +4,9 @@ const path = require("path");
 
 const authRoutes = require("./routes/auth");
 const productRoutes = require("./routes/products");
+const adminRoutes = require("./routes/admin");
+const reviewRoutes = require("./routes/reviews");
+const commentRoutes = require("./routes/comments");
 
 const app = express();
 
@@ -14,6 +17,9 @@ app.use(express.static(path.join(__dirname, "public")));
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/product", productRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/review", reviewRoutes);
+app.use("/api/comment", commentRoutes);
 
 
 // Serve HTML pages
@@ -29,17 +35,9 @@ app.get("/auth/register", (req, res) => {
 app.get("/product/retrieve", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "product", "retrieve", "index.html"));
 });
-app.get("/review/create", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "review", "create", "index.html"));
-});
-app.get("/review/retrieve/all", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "review", "retrieve", "all", "index.html"));
-});
-app.get("/review/update", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "review", "update", "index.html"));
-});
-app.get("/review/delete", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "review", "delete", "index.html"));
+// All review actions here; the API controller is in controllers/reviewController.js.
+app.get(["/review", "/review/create", "/review/retrieve/all", "/review/update", "/review/delete"], (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "review", "index.html"));
 });
 app.get("/admin/dashboard/salesOrderSummary", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin", "dashboard", "salesOrderSummary", "index.html"));
