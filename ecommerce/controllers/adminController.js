@@ -5,13 +5,13 @@ const SORT_VALUES = new Set([
 ]);
 
 const getSalesOrderSummary = async (req, res) => {
-  const { startDate, endDate, productType, gender, status } = req.query;
+  const { startDate, endDate, productType, gender, status, ageGroup } = req.query;
   const sortBy = SORT_VALUES.has(req.query.sortBy) ? req.query.sortBy : "date_desc";
 
   try {
     const result = await query(
       `SELECT * FROM public.get_sale_order_summary($1::date, $2::date, $3, $4, $5, $6, $7)`,
-      [startDate || null, endDate || null, productType || null, gender || null, status || null, null, sortBy]
+      [startDate || null, endDate || null, productType || null, gender || null, status || null, ageGroup || null, sortBy]
     );
     res.json({ success: true, summary: result.rows });
   } catch (err) {

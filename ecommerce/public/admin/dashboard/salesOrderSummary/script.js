@@ -47,6 +47,7 @@ async function loadSummary() {
   const sortBy = document.getElementById("sortBy").value;
   const gender = document.getElementById("genderFilter").value;
   const status = document.getElementById("statusFilter").value;
+  const ageGroup = document.getElementById("ageGroupFilter").value;
 
   // Build query string parameters
   const params = new URLSearchParams();
@@ -56,6 +57,7 @@ async function loadSummary() {
   if (sortBy) params.append("sortBy", sortBy);
   if (gender) params.append("gender", gender);
   if (status) params.append("status", status);
+  if (ageGroup) params.append("ageGroup", ageGroup);
 
   try {
     // Update this URL if your Express route uses a different path
@@ -190,6 +192,7 @@ function resetFilters() {
   document.getElementById("sortBy").value = "date_desc";
   document.getElementById("genderFilter").value = "";
   document.getElementById("statusFilter").value = "";
+  document.getElementById("ageGroupFilter").value = "";
 
   clearTable();
   document.getElementById("message").className = "message hidden";
