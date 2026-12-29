@@ -487,3 +487,9 @@ body {
   .filter-grid { grid-template-columns: 1fr; }
   .dashboard-main { padding: 16px; }
 }
+
+.message.info {
+  background: #e8f4fd;
+  color: #0c4a6e;
+  border: 1px solid #bae6fd;
+}
