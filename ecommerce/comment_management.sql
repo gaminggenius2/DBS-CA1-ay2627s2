@@ -10,6 +10,7 @@ AS $$
 DECLARE
     v_review_author_id INTEGER;
     v_parent_review_id INTEGER;
+    v_parent_member_id INTEGER;
 BEGIN
     IF p_comment_text IS NULL OR LENGTH(TRIM(p_comment_text)) = 0 THEN
         RAISE EXCEPTION 'Comment text cannot be empty.';
@@ -31,7 +32,7 @@ BEGIN
         END IF;
     ELSE
         -- Verify parent comment exists and belongs to the same review
-        SELECT review_id INTO v_parent_review_id
+        SELECT review_id, member_id INTO v_parent_review_id, v_parent_member_id
         FROM public.comment
         WHERE id = p_parent_comment_id;
 
@@ -42,6 +43,10 @@ BEGIN
         IF v_parent_review_id <> p_review_id THEN
             RAISE EXCEPTION 'Parent comment does not belong to Review ID %.', p_review_id;
         END IF;
+
+        IF v_review_author_id = p_member_id AND v_parent_member_id = p_member_id THEN
+            RAISE EXCEPTION 'Review authors may only reply to comments made by other members.';
+        END IF;
     END IF;
 
     INSERT INTO public.comment (review_id, member_id, parent_comment_id, comment_text, created_at)
@@ -49,7 +54,7 @@ BEGIN
 END;
 $$;
 
--- vi. Retrieve Multiple Comments 
+-- Retrieve Multiple Comments 
 CREATE OR REPLACE FUNCTION public.get_comments(
     p_review_id INTEGER
 )

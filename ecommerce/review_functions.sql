@@ -11,6 +11,15 @@ DECLARE
     v_has_completed_order BOOLEAN;
 BEGIN
     -- Validate inputs
+        -- Validate inputs
+    IF p_member_id IS NULL THEN
+        RAISE EXCEPTION 'Member ID is required.';
+    END IF;
+
+    IF p_product_id IS NULL THEN
+        RAISE EXCEPTION 'Product ID is required.';
+    END IF;
+
     IF p_rating IS NULL OR p_rating < 1 OR p_rating > 5 THEN
         RAISE EXCEPTION 'Rating must be between 1 and 5.';
     END IF;
@@ -86,7 +95,7 @@ BEGIN
 END;
 $$;
 
---Delete Review (Cascades to delete all related comments)
+--Delete Review (cascades to delete all related comments)
 CREATE OR REPLACE PROCEDURE public.delete_review(
     p_review_id INTEGER,
     p_member_id INTEGER
@@ -110,7 +119,7 @@ BEGIN
 END;
 $$;
 
--- Retrieve All Reviews of a Member
+-- Retrieve all reviews of a member
 CREATE OR REPLACE FUNCTION public.get_reviews(
     p_member_id INTEGER
 )

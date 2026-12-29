@@ -1,5 +1,6 @@
 -- ============================================
 -- SEED: member_role
+-- DO NOT CHANGE
 -- ============================================
 INSERT INTO public.member_role (id, name) VALUES
 (1, 'ADMIN'),

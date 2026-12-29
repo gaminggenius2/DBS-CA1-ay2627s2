@@ -2,7 +2,7 @@
 -- CREATE DATABASE (run separately in psql)
 -- ============================================
 -- CREATE DATABASE ecommerce;
-
+-- DO NOT CHANGE
 -- ============================================
 -- DROP EXISTING TABLES (for clean setup)
 -- ============================================
