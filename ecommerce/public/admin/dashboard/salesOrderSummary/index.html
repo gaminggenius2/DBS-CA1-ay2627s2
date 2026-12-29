@@ -149,10 +149,23 @@
 
           <!-- Sort By -->
           <div class="filter-group">
+            <label class="filter-label">Summary Report</label>
+            <select id="reportType" class="filter-input">
+              <option value="details">Order Details</option>
+              <option value="product">Product Sales</option>
+              <option value="member">Average Order Value per Member</option>
+              <option value="age_group">Total Spending by Age Group</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
             <label class="filter-label">Sort By</label>
             <select id="sortBy" class="filter-input">
               <option value="date_desc">Order Date (Latest First)</option>
               <option value="amount_desc">Total Amount (Highest First)</option>
+              <option value="orders_desc">Number of Orders (Highest First)</option>
+              <option value="revenue_desc">Total Spending (Highest First)</option>
+              <option value="average_desc">Average Order Value (Highest First)</option>
               <option value="qty_desc">Quantity (Highest First)</option>
             </select>
           </div>
