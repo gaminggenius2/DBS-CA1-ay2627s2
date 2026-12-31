@@ -8,7 +8,22 @@ const handleError = (res, err) => {
 const create = async (req, res) => {
   try {
     const { reviewId, commentText, parentCommentId } = req.body;
-    await commentModel.createComment(reviewId, req.user.id, commentText, parentCommentId || null);
+    const numericReviewId = Number(reviewId);
+    const numericParentCommentId = parentCommentId === null || parentCommentId === undefined
+      ? null
+      : Number(parentCommentId);
+
+    if (!Number.isInteger(numericReviewId) ||
+        (numericParentCommentId !== null && !Number.isInteger(numericParentCommentId))) {
+      return res.status(400).json({ success: false, message: "A valid review ID and parent comment ID are required." });
+    }
+
+    await commentModel.createComment(
+      numericReviewId,
+      req.user.id,
+      commentText,
+      numericParentCommentId
+    );
     res.status(201).json({ success: true, message: "Comment created." });
   } catch (err) { handleError(res, err); }
 };
