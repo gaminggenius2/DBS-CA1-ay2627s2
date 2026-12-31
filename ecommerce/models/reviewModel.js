@@ -1,6 +1,6 @@
 const { query } = require("../config/database");
 
-const createReview = (memberId, productId, rating, text) =>
+const create_review = (memberId, productId, rating, text) =>
   query("CALL public.create_review($1, $2, $3, $4)", [memberId, productId, rating, text]);
 
 const getProductReviews = async (productId) => {
@@ -16,10 +16,15 @@ const getProductReviews = async (productId) => {
   return result.rows;
 };
 
-const updateReview = (reviewId, memberId, rating, text) =>
+const getMemberReviews = async (memberId) => {
+  const result = await query("SELECT * FROM public.get_reviews($1)", [memberId]);
+  return result.rows;
+};
+
+const update_review = (reviewId, memberId, rating, text) =>
   query("CALL public.update_review($1, $2, $3, $4)", [reviewId, memberId, rating, text]);
 
-const deleteReview = (reviewId, memberId) =>
+const delete_review = (reviewId, memberId) =>
   query("CALL public.delete_review($1, $2)", [reviewId, memberId]);
 
-module.exports = { createReview, getProductReviews, updateReview, deleteReview };
+module.exports = { create_review, getProductReviews, getMemberReviews, update_review, delete_review };
