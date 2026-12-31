@@ -20,6 +20,7 @@ const toCamelCase = (str) =>
   str.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
 
 const transformKeys = (obj) => {
+  if (obj instanceof Date) return obj.toISOString();
   if (Array.isArray(obj)) return obj.map(transformKeys);
   if (obj !== null && typeof obj === "object") {
     return Object.fromEntries(
@@ -28,7 +29,6 @@ const transformKeys = (obj) => {
   }
   return obj;
 };
-
 const query = async (text, params) => {
   const result = await pool.query(text, params);
   result.rows = transformKeys(result.rows);

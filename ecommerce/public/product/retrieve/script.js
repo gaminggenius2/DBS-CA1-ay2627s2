@@ -1,5 +1,9 @@
 let allProducts = [];
 
+function productValue(product, camelCase, snakeCase) {
+  return product[camelCase] ?? product[snakeCase];
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const username = localStorage.getItem("username") || "User";
   document.getElementById("navUsername").textContent = username;
@@ -11,24 +15,90 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   loadProducts();
 });
-// =============================================================
-// TODO: Implement this function to create a comment
-// This function should:
-// 1. Read the review ID and comment text from the form
-// 2. Send a POST request to /api/comment/create
-// 3. Display a success or error message
-async function createComment(reviewId, parentCommentId = null, text = null, productId = null) {
-  const commentText = text ?? window.prompt(parentCommentId ? "Reply to this comment:" : "Add a comment:");
-  if (!commentText || !commentText.trim()) return;
+function openCommentForm(reviewId, parentCommentId, productId, triggerButton) {
+  const container = triggerButton.closest(".product-review")?.querySelector(".comment-form-container");
+  if (!container) return;
+
+  container.innerHTML = "";
+  const form = document.createElement("form");
+  form.className = "comment-form";
+
+  const label = document.createElement("label");
+  label.textContent = parentCommentId === null ? "Add your comment" : "Write your reply";
+
+  const textarea = document.createElement("textarea");
+  textarea.rows = 3;
+  textarea.required = true;
+  textarea.placeholder = "Enter your comment...";
+  label.appendChild(textarea);
+
+  const actions = document.createElement("div");
+  actions.className = "comment-form-actions";
+
+  const submitButton = document.createElement("button");
+  submitButton.type = "submit";
+  submitButton.textContent = parentCommentId === null ? "Post comment" : "Post reply";
+
+  const cancelButton = document.createElement("button");
+  cancelButton.type = "button";
+  cancelButton.textContent = "Cancel";
+  cancelButton.addEventListener("click", () => {
+    container.innerHTML = "";
+  });
+
+  actions.append(submitButton, cancelButton);
+  form.append(label, actions);
+  container.appendChild(form);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await createComment(reviewId, parentCommentId, textarea.value, productId);
+  });
+  textarea.focus();
+}
+
+// Create a top-level comment or a reply, then reload the review's comments.
+async function createComment(reviewId, parentCommentId, text, productId) {
+  const trimmedText = text.trim();
+  if (!trimmedText) {
+    showError("Comment cannot be empty.");
+    return;
+  }
+
+  // IDs can arrive as either camelCase or snake_case values from the API,
+  // but the comment endpoint always needs a real numeric review ID.
+  const numericReviewId = Number(reviewId);
+  const numericParentCommentId = parentCommentId === null ? null : Number(parentCommentId);
+  if (!Number.isInteger(numericReviewId) ||
+      (numericParentCommentId !== null && !Number.isInteger(numericParentCommentId))) {
+    showError("Unable to identify the review or comment. Please refresh and try again.");
+    return;
+  }
+
+  const token = localStorage.getItem("token");
+  if (!token) {
+    window.location.href = "/auth/login";
+    return;
+  }
+
   try {
     const response = await fetch("/api/comment/create", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
-      body: JSON.stringify({ reviewId, commentText: commentText.trim(), parentCommentId }),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        reviewId: numericReviewId,
+        commentText: trimmedText,
+        parentCommentId: numericParentCommentId,
+      }),
     });
-    const data = await response.json();
+
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.message || "Unable to create comment.");
-    if (productId) await loadReviewsForProduct(productId, true);
+
+    showMessage(numericParentCommentId !== null ? "Reply added." : "Comment added.");
+    if (productId !== null) await loadReviewsForProduct(productId);
   } catch (error) {
     showError(error.message);
   }
@@ -84,27 +154,29 @@ function renderProducts(products) {
   }
 
   grid.innerHTML = products.map((p) => {
-    const stockClass = p.stockQuantity === 0 ? "out" : p.stockQuantity < 20 ? "low" : "";
-    const stockLabel = p.stockQuantity === 0 ? "Out of Stock" : `${p.stockQuantity} in stock`;
+    const stockQuantity = Number(productValue(p, "stockQuantity", "stock_quantity") || 0);
+    const productType = productValue(p, "productType", "product_type");
+    const stockClass = stockQuantity === 0 ? "out" : stockQuantity < 20 ? "low" : "";
+    const stockLabel = stockQuantity === 0 ? "Out of Stock" : `${stockQuantity} in stock`;
     return `
       <div class="product-card">
         <div class="product-image-wrapper">
           <div class="product-image-placeholder">🍶</div>
-          <span class="product-type-badge">${p.productType || "Bottle"}</span>
+          <span class="product-type-badge">${escapeHtml(productType || "Bottle")}</span>
         </div>
         <div class="product-body">
-          <div class="product-name">${p.name}</div>
-          <div class="product-description">${p.description || "No description available."}</div>
-          <div class="product-country">🌏 Made in ${p.country || "N/A"}</div>
+          <div class="product-name">${escapeHtml(p.name)}</div>
+          <div class="product-description">${escapeHtml(p.description || "No description available.")}</div>
+          <div class="product-country">🌏 Made in ${escapeHtml(p.country || "N/A")}</div>
           <div class="product-meta">
-            <span class="product-price">S$${parseFloat(p.unitPrice).toFixed(2)}</span>
+            <span class="product-price">S$${Number(productValue(p, "unitPrice", "unit_price") || 0).toFixed(2)}</span>
             <span class="product-stock ${stockClass}">${stockLabel}</span>
           </div>
           <div class="review-actions">
-          <button class="btn-review" onclick="goToReview(${p.id}, '${encodeURIComponent(p.name)}', 'create')">
-            ✍️ Write a Review
-          </button>
-          <button class="btn-view-review" onclick="goToReview(${p.id}, '${encodeURIComponent(p.name)}', 'mine')">View My Review</button>
+          <button class="btn-review" onclick="goToReview(${p.id}, '${safeName(p.name)}', 'create')">
+  ✍️ Write a Review
+</button>
+<button class="btn-view-review" onclick="goToReview(${p.id}, '${safeName(p.name)}', 'mine')">View My Reviews</button>
           </div>
           <div class="product-reviews" id="reviews-${p.id}"><p>Loading reviews...</p></div>
         </div>
@@ -131,20 +203,47 @@ async function loadReviewsForProduct(productId, refresh = false) {
 function renderReviews(reviews, productId) {
   if (!reviews.length) return "<p class=\"no-reviews\">No reviews yet.</p>";
   return `<h4>Reviews and comments</h4>${reviews.map((review) => {
+    const reviewId = review.id ?? review.review_id;
+    const reviewAuthorId = review.memberId ?? review.member_id;
+    const currentMemberId = Number(localStorage.getItem("memberId"));
+    const isReviewAuthor = Number(reviewAuthorId) === currentMemberId;
     const comments = (review.comments || []).map((comment) => {
-      const ownComment = Number(comment.memberId) === Number(localStorage.getItem("memberId"));
+      const commentId = comment.commentId ?? comment.comment_id;
+      const memberId = comment.memberId ?? comment.member_id;
+      const commentText = comment.commentText ?? comment.comment_text;
+      const ownComment = Number(memberId) === currentMemberId;
       return `<div class="review-comment" style="margin-left:${Math.min(Number(comment.depth || 0), 4) * 16}px">
-        <strong>${escapeHtml(comment.username || "Member")}</strong>: ${escapeHtml(comment.commentText)}
-        <button type="button" onclick="createComment(${review.id}, ${comment.commentId}, null, ${productId})">Reply</button>
-        ${ownComment ? `<button type="button" onclick="deleteComment(${comment.commentId}, ${productId})">Delete</button>` : ""}
+        <strong>${escapeHtml(comment.username || "Member")}</strong>: ${escapeHtml(commentText)}
+        ${!isReviewAuthor || !ownComment ? `<button type="button" onclick="openCommentForm(${reviewId}, ${commentId}, ${productId}, this)">Reply</button>` : ""}
+        ${ownComment ? `<button type="button" onclick="deleteComment(${commentId}, ${productId})">Delete</button>` : ""}
       </div>`;
     }).join("");
-    return `<article class="product-review"><strong>${escapeHtml(review.memberUsername || "Member")}</strong> - ${review.rating}/5
-      <p>${escapeHtml(review.reviewText)}</p>
+    const memberUsername = review.memberUsername ?? review.member_username;
+    const reviewText = review.reviewText ?? review.review_text;
+    const lastUpdated = review.lastUpdated ?? review.last_updated;
+    return `<article class="product-review"><strong>${escapeHtml(memberUsername || "Member")}</strong> ${renderStars(review.rating)}
+      <p>${escapeHtml(reviewText)}</p>
+      <small class="review-updated">Last Updated: ${escapeHtml(formatDateTime(lastUpdated))}</small>
       <div class="review-comments">${comments || "<em>No comments yet.</em>"}</div>
-      <button type="button" onclick="createComment(${review.id}, null, null, ${productId})">Add comment</button>
+      ${!isReviewAuthor ? `<button type="button" onclick="openCommentForm(${reviewId}, null, ${productId}, this)">Add comment</button>` : ""}
+      <div class="comment-form-container"></div>
     </article>`;
   }).join("")}`;
+}
+
+// encodeURIComponent leaves ' unencoded, which would break the inline onclick string
+function safeName(name) {
+  return encodeURIComponent(name).replace(/'/g, "%27");
+}
+
+function renderStars(rating) {
+  const n = Math.max(0, Math.min(5, Number(rating) || 0));
+  return `<span class="stars" title="${n} out of 5">${"★".repeat(n)}</span>`;
+}
+
+function formatDateTime(value) {
+  const d = value ? new Date(value) : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleString("en-US") : "-";
 }
 
 function escapeHtml(value) {
@@ -160,12 +259,12 @@ function filterProducts() {
     const matchSearch =
       p.name.toLowerCase().includes(search) ||
       (p.description && p.description.toLowerCase().includes(search));
-    const matchCategory = !category || p.productType === category;
+    const matchCategory = !category || productValue(p, "productType", "product_type") === category;
     return matchSearch && matchCategory;
   });
 
-  if (sort === "price-asc") filtered.sort((a, b) => a.unitPrice - b.unitPrice);
-  else if (sort === "price-desc") filtered.sort((a, b) => b.unitPrice - a.unitPrice);
+  if (sort === "price-asc") filtered.sort((a, b) => Number(productValue(a, "unitPrice", "unit_price")) - Number(productValue(b, "unitPrice", "unit_price")));
+  else if (sort === "price-desc") filtered.sort((a, b) => Number(productValue(b, "unitPrice", "unit_price")) - Number(productValue(a, "unitPrice", "unit_price")));
   else if (sort === "name-asc") filtered.sort((a, b) => a.name.localeCompare(b.name));
 
   renderProducts(filtered);
@@ -174,7 +273,8 @@ function filterProducts() {
 function goToReview(productId, productName, mode = "create") {
   localStorage.setItem("selectedProductId", productId);
   localStorage.setItem("selectedProductName", decodeURIComponent(productName));
-  window.location.href = `/review?mode=${mode}`;
+   // 'create' -> Create Review page; 'mine' -> all of this member's reviews
+  window.location.href = mode === "mine" ? "/review/retrieve/all" : "/review/create";
 }
 
 function logout() {
@@ -183,7 +283,11 @@ function logout() {
 }
 
 function showError(msg) {
+  showMessage(msg, "error");
+}
+
+function showMessage(msg, type = "success") {
   const el = document.getElementById("message");
   el.textContent = msg;
-  el.className = "message error";
+  el.className = `message ${type}`;
 }
