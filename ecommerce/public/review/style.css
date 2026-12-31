@@ -38,3 +38,13 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #1b6ca8
 .hidden { display: none; }
 .footer { background: #1a1a2e; color: rgba(255,255,255,.5); text-align: center; padding: 16px; font-size: .8rem; }
 @media (max-width: 760px) { .navbar, .nav-links { flex-wrap: wrap; } .navbar { gap: 10px; padding: 12px 20px; } .nav-links { gap: 8px; } .review-layout, .management-grid { grid-template-columns: 1fr; } .page-header { padding: 28px 20px; } .main-content { padding: 20px 16px; } }
+.page-section { max-width: 640px; }
+.btn-primary, .btn-danger { font-size: .95rem; }
+.stars { color: #f5a623; letter-spacing: 2px; }
+.review-item p strong { color: #555; }
+.review-meta { color: #888; font-size: .85rem; }
+.review-actions { display: flex; gap: 8px; margin-top: 8px; }
+.btn-link { display: inline-block; text-decoration: none; font-size: .85rem; font-weight: 600; padding: 6px 14px; border-radius: 6px; border: 1px solid #1b6ca8; color: #1b6ca8; background: #fff; }
+.btn-link:hover { background: #e8f4fd; }
+.btn-link-danger { border-color: #b4232c; color: #b4232c; }
+.btn-link-danger:hover { background: #fdecee; }

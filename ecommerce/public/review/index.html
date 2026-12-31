@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reviews – HydroMax Shop</title>
+  <link rel="stylesheet" href="/review/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><span class="nav-icon">💧</span><span>HydroMax Shop</span></div>
+    <div class="nav-links">
+      <span class="nav-welcome">Welcome, <strong id="navUsername">User</strong></span>
+      <a href="/product/retrieve" class="nav-link">Products</a>
+      <a href="/review/retrieve/all" class="nav-link">My Reviews</a>
+      <button class="btn-logout" type="button" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="page-header-inner">
+      <h1 id="pageTitle">Reviews</h1>
+      <p id="pageSubtitle"></p>
+    </div>
+  </div>
+
+  <!--
+    One HTML file serves four URLs (see app.js). script.js looks at the URL and shows only
+    the matching section:
+      /review/create        -> #createSection
+      /review/retrieve/all  -> #allSection
+      /review/update        -> #updateSection  (?id=<review id> pre-fills the Review Id)
+      /review/delete        -> #deleteSection  (?id=<review id> pre-fills the Review Id)
+
+    The inputs deliberately have no "required" / min / max attributes: validation belongs in
+    the stored procedures, so the app sends what was typed and shows the database's message.
+  -->
+  <main class="main-content page-section">
+    <div id="message" class="message hidden"></div>
+
+    <section id="createSection" class="card hidden">
+      <h2 id="createTitle">Create Review</h2>
+      <form id="createForm">
+        <div class="form-group">
+          <label for="createProductId">Product Id</label>
+          <input id="createProductId" type="text" inputmode="numeric" autocomplete="off"/>
+        </div>
+        <div class="form-group">
+          <label for="createRating">Rating</label>
+          <select id="createRating">
+            <option value="">Select rating</option>
+            <option value="5">★★★★★ — Excellent</option>
+            <option value="4">★★★★ — Very good</option>
+            <option value="3">★★★ — Good</option>
+            <option value="2">★★ — Fair</option>
+            <option value="1">★ — Poor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="createText">Review Text</label>
+          <textarea id="createText" rows="5" placeholder="Tell us about this product..."></textarea>
+        </div>
+        <button class="btn-primary" type="submit">Create</button>
+      </form>
+    </section>
+
+    <section id="allSection" class="hidden">
+      <div id="reviews" class="reviews-list">Loading reviews...</div>
+    </section>
+
+    <section id="updateSection" class="card hidden">
+      <h2>Update Review</h2>
+      <form id="updateForm">
+        <div class="form-group">
+          <label for="updateId">Review Id</label>
+          <input id="updateId" type="text" inputmode="numeric" autocomplete="off"/>
+        </div>
+        <div class="form-group">
+          <label for="updateRating">Rating</label>
+          <select id="updateRating">
+            <option value="">Select rating</option>
+            <option value="5">★★★★★ — Excellent</option>
+            <option value="4">★★★★ — Very good</option>
+            <option value="3">★★★ — Good</option>
+            <option value="2">★★ — Fair</option>
+            <option value="1">★ — Poor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="updateText">Review Text</label>
+          <textarea id="updateText" rows="4"></textarea>
+        </div>
+        <button class="btn-primary" type="submit">Update</button>
+      </form>
+    </section>
+
+    <section id="deleteSection" class="card hidden">
+      <h2>Delete Review</h2>
+      <p class="card-subtitle">Deleting a review also deletes all comments on it.</p>
+      <form id="deleteForm">
+        <div class="form-group">
+          <label for="deleteId">Review Id</label>
+          <input id="deleteId" type="text" inputmode="numeric" autocomplete="off"/>
+        </div>
+        <button class="btn-danger" type="submit">Delete</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer"><p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p></footer>
+  <script src="/review/script.js"></script>
+</body>
+</html>
