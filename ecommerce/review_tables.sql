@@ -39,20 +39,3 @@ CREATE INDEX idx_review_product_id ON public.review(product_id);
 CREATE INDEX idx_review_member_id ON public.review(member_id);
 CREATE INDEX idx_comment_review_id ON public.comment(review_id);
 CREATE INDEX idx_comment_parent_id ON public.comment(parent_comment_id);
-
-
-
---TESTING:
--- 1. View members and roles
--- SELECT m.id AS member_id, m.username, mr.name AS role
--- FROM public.member m
--- JOIN public.member_role mr ON m.role = mr.id
--- ORDER BY m.id;
-
--- -- 2. View completed orders and the products inside them
--- SELECT so.id AS order_id, so.member_id, m.username, so.status, soi.product_id, p.name AS product_name
--- FROM public.sale_order so
--- JOIN public.member m ON so.member_id = m.id
--- JOIN public.sale_order_item soi ON so.id = soi.sale_order_id
--- JOIN public.product p ON soi.product_id = p.id
--- ORDER BY so.id;
