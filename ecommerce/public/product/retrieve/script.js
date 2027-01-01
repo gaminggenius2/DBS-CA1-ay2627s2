@@ -13,8 +13,32 @@ document.addEventListener("DOMContentLoaded", () => {
     window.location.href = "/auth/login";
     return;
   }
-  loadProducts();
+
+  const selectedProductId = new URLSearchParams(window.location.search).get("id");
+  selectedProductId ? loadSingleProduct(selectedProductId) : loadProducts();
 });
+
+async function loadSingleProduct(productId) {
+  try {
+    const response = await fetch(`/api/product/retrieve/${encodeURIComponent(productId)}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || "Unable to load product.");
+
+    document.querySelector(".page-header h1").textContent = data.product.name;
+    document.querySelector(".page-header p").textContent = "Reviews and comments for this product";
+    document.getElementById("searchInput").closest(".filter-bar").classList.add("hidden");
+    document.getElementById("backToProducts").classList.remove("hidden");
+    renderProducts([data.product], true);
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+function viewProduct(productId) {
+  window.location.href = `/product/retrieve?id=${encodeURIComponent(productId)}`;
+}
 function openCommentForm(reviewId, parentCommentId, productId, triggerButton) {
   const container = triggerButton.closest(".product-review")?.querySelector(".comment-form-container");
   if (!container) return;
@@ -137,7 +161,7 @@ async function loadProducts() {
   }
 }
 
-function renderProducts(products) {
+function renderProducts(products, singleProduct = false) {
   const grid = document.getElementById("productGrid");
   const countEl = document.getElementById("productCount");
 
@@ -176,7 +200,8 @@ function renderProducts(products) {
           <button class="btn-review" onclick="goToReview(${p.id}, '${safeName(p.name)}', 'create')">
   ✍️ Write a Review
 </button>
-<button class="btn-view-review" onclick="goToReview(${p.id}, '${safeName(p.name)}', 'mine')">View My Reviews</button>
+          <button class="btn-view-review" onclick="goToReview(${p.id}, '${safeName(p.name)}', 'mine')">View My Reviews</button>
+          ${singleProduct ? "" : `<button class="btn-view-review" onclick="viewProduct(${p.id})">View Product Reviews</button>`}
           </div>
           <div class="product-reviews" id="reviews-${p.id}"><p>Loading reviews...</p></div>
         </div>

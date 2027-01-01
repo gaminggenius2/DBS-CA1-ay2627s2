@@ -75,7 +75,8 @@ If login fails with "Invalid username or password", the password hashes in `Seed
 
 | URL | Who | What |
 |---|---|---|
-| `/product/retrieve` | member | Products, each with its reviews and nested comments (add comment, reply, delete own comment) |
+| `/product/retrieve` | member | Product listing; each product links to its single-product review and comment view |
+| `/product/retrieve?id=...` | member | One product with all reviews and each review's nested comments (add comment, reply, delete own comment) |
 | `/review/create` | member | Create a review (opened from a product's "Write a Review" button) |
 | `/review/retrieve/all` | member | All of the member's reviews, with Update / Delete buttons |
 | `/review/update?id=…` | member | Update a review |
