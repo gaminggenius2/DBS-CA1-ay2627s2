@@ -11,7 +11,7 @@ DROP TABLE IF EXISTS public.review CASCADE;
 -- REVIEW
 -- One review per member per product.
 -- Column names match what the starter productModel.js already selects:
---   id, rating, review_text, updated_at, member_id, product_id
+--   id, rating, review_text, last_updated, member_id, product_id
 -- ----------------------------------------------------------
 -- Review Table
 CREATE TABLE public.review (

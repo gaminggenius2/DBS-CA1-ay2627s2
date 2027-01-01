@@ -5,11 +5,6 @@ const getAllProducts = async () => {
   return result.rows;
 };
 
-const getProductById = async (id) => {
-  const result = await query("SELECT * FROM public.product WHERE id = $1", [id]);
-  return result.rows[0];
-};
-
 const getProductWithReviews = async (id) => {
   const product = await query("SELECT * FROM public.product WHERE id = $1", [id]);
   const reviews = await query(
@@ -28,4 +23,4 @@ const getProductWithReviews = async (id) => {
   return { product: product.rows[0], reviews: reviewsWithComments };
 };
 
-module.exports = { getAllProducts, getProductById, getProductWithReviews };
+module.exports = { getAllProducts, getProductWithReviews };

@@ -11,7 +11,6 @@ DECLARE
     v_has_completed_order BOOLEAN;
 BEGIN
     -- Validate inputs
-        -- Validate inputs
     IF p_member_id IS NULL THEN
         RAISE EXCEPTION 'Member ID is required.';
     END IF;
