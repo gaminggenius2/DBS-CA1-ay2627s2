@@ -156,6 +156,46 @@ SELECT * FROM public.get_comments(1);   -- now empty
 Dashboard (`/admin/dashboard/salesOrderSummary`): 
  set the date range to `01/01/2025` – `05/05/2025` to see data.
 
+### Business requirement: repeated orders
+
+A member may order the same product more than once, as long as each purchase is saved
+as a separate `sale_order`. This is supported by the schema because `sale_order_item`
+does not have a unique constraint on the member and product combination. The same
+product may therefore appear in multiple orders for the same member.
+
+To demonstrate this requirement in pgAdmin, create two separate orders for member 2
+and product 1. Run the following twice (each execution creates a new order):
+
+```sql
+WITH new_order AS (
+    INSERT INTO public.sale_order (member_id, order_datetime, status)
+    VALUES (2, NOW(), 'COMPLETED')
+    RETURNING id
+)
+INSERT INTO public.sale_order_item (sale_order_id, product_id, quantity)
+SELECT id, 1, 1
+FROM new_order;
+```
+
+Then verify that the same member and product are present in multiple orders:
+
+```sql
+SELECT so.id AS order_id,
+       so.member_id,
+       soi.product_id,
+       soi.quantity,
+       so.status
+FROM public.sale_order so
+JOIN public.sale_order_item soi ON soi.sale_order_id = so.id
+WHERE so.member_id = 2
+  AND soi.product_id = 1
+ORDER BY so.id;
+```
+
+The result should contain at least two different `order_id` values for member 2 and
+product 1. This requirement is a database/order requirement; an HTML-only button is
+not sufficient unless the application also has an API that inserts the new order.
+
 ## Project structure
 
 ```
